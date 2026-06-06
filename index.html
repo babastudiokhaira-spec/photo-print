@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baba Studio Photo Print</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background:#f4f4f4;
+    padding:20px;
+}
+.container{
+    max-width:700px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+canvas{
+    border:1px solid #ccc;
+    max-width:100%;
+    margin-top:15px;
+}
+button{
+    padding:10px 20px;
+    margin-top:15px;
+    cursor:pointer;
+}
+select,input{
+    margin:10px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Baba Studio Photo Print</h1>
+
+    <input type="file" id="imageInput" accept="image/*">
+
+    <br>
+
+    <label>Select Print Size:</label>
+    <select id="sizeSelect">
+        <option value="passport">Passport Size</option>
+        <option value="4x6">4 x 6 Inch</option>
+        <option value="5x7">5 x 7 Inch</option>
+        <option value="a4">A4</option>
+    </select>
+
+    <br>
+
+    <canvas id="canvas"></canvas>
+
+    <br>
+
+    <button onclick="downloadImage()">
+        Download Print Ready Image
+    </button>
+</div>
+
+<script>
+
+const imageInput = document.getElementById("imageInput");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let uploadedImage = null;
+
+const sizes = {
+    passport: {w: 413, h: 531},
+    "4x6": {w: 1200, h: 1800},
+    "5x7": {w: 1500, h: 2100},
+    a4: {w: 2480, h: 3508}
+};
+
+imageInput.addEventListener("change", function(e){
+
+    const file = e.target.files[0];
+    if(!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+
+        uploadedImage = new Image();
+
+        uploadedImage.onload = function(){
+            renderImage();
+        };
+
+        uploadedImage.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+document.getElementById("sizeSelect")
+.addEventListener("change", renderImage);
+
+function renderImage(){
+
+    if(!uploadedImage) return;
+
+    const size =
+    sizes[document.getElementById("sizeSelect").value];
+
+    canvas.width = size.w;
+    canvas.height = size.h;
+
+    ctx.clearRect(0,0,size.w,size.h);
+
+    const scale = Math.min(
+        size.w/uploadedImage.width,
+        size.h/uploadedImage.height
+    );
+
+    const newWidth = uploadedImage.width * scale;
+    const newHeight = uploadedImage.height * scale;
+
+    const x = (size.w - newWidth)/2;
+    const y = (size.h - newHeight)/2;
+
+    ctx.fillStyle = "white";
+    ctx.fillRect(0,0,size.w,size.h);
+
+    ctx.drawImage(
+        uploadedImage,
+        x,
+        y,
+        newWidth,
+        newHeight
+    );
+}
+
+function downloadImage(){
+
+    if(!uploadedImage){
+        alert("Please upload an image first.");
+        return;
+    }
+
+    const link = document.createElement("a");
+    link.download = "print-ready-photo.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+}
+
+</script>
+
+</body>
+</html
